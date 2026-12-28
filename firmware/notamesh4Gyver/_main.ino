@@ -116,14 +116,14 @@
 
 uint8_t max_bright = 255;                                     // Overall brightness definition. It can be changed on the fly.
 
-struct CRGB leds[MAX_LEDS];                                   // Initialize our LED array. We'll be using less in operation.
+CRGB leds[MAX_LEDS];                                          // Initialize our LED array. We'll be using less in operation.
 
  CRGBPalette16 gCurrentPalette;                               // Use palettes instead of direct CHSV or CRGB assignments
  CRGBPalette16 gTargetPalette;                                // Also support smooth palette transitioning
  CRGB solid= CRGB::Black;                                     // Цвет закраски
 
 
-extern const TProgmemRGBGradientPaletteRef gGradientPalettes[]; // These are for the fixed palettes in gradient_palettes.h
+extern const TProgmemRGBGradientPalette_bytes gGradientPalettes[]; // These are for the fixed palettes in gradient_palettes.h
 extern const uint8_t gGradientPaletteCount;                     // Total number of fixed palettes to display.
 uint8_t gCurrentPaletteNumber = 0;                              // Current palette number from the 'playlist' of color palettes
 uint8_t currentPatternIndex = 0;                                // Index number of which pattern is current
@@ -260,6 +260,11 @@ void demo_check();
 #if RUNNING_FIRE == 1
   #include "running_fire.h"
 #endif
+
+// Варианты для COOP_COLOR_WHAT. Без этих чисел препроцессор считает все варианты равными 0 и всегда выбирает RG
+#define RB  1
+#define RG  2
+#define GB  3
 
 /*------------------------------------------------------------------------------------------
 --------------------------------------- Start of code --------------------------------------

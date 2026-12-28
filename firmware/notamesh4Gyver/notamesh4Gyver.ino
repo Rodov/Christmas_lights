@@ -111,13 +111,24 @@
 #define LED2_PIN       25           // Номер пина, куда подключен 2 светодиод
 
 //Команды связанные со светодиодами
-#define LED1_On           digitalWrite(LED1_PIN, HIGH);           //Включить светодиод 1
-#define LED1_Off          digitalWrite(LED1_PIN, LOW);            //Выключить светодиод 1
+//Если светодиод отключен (LED_ON), команды ничего не делают: иначе на Nano/Uno идет запись в несуществующий вывод
+#if LED_ON > 0
+  #define LED1_On         digitalWrite(LED1_PIN, HIGH)            //Включить светодиод 1
+  #define LED1_Off        digitalWrite(LED1_PIN, LOW)             //Выключить светодиод 1
+#else
+  #define LED1_On
+  #define LED1_Off
+#endif
 #define LED1_FleshH(x)    Led1_flesh = 4*x;           //Мигнуть быстро x раз 1 светодиодом    (1-15)  
 #define LED1_Flesh(x)     Led1_flesh = 64+(8*x);      //Мигнуть x раз 1 светодиодом           (1-7)
 #define LED1_FleshL(x)    Led1_flesh = 128+(16*x);    //Мигнуть медленно x раз 1 светодиодом  (1-7)     
-#define LED2_On           digitalWrite(LED2_PIN, HIGH);           //Включить светодиод 2
-#define LED2_Off          digitalWrite(LED2_PIN, LOW);            //Выключить светодиод 2
+#if LED_ON > 1
+  #define LED2_On         digitalWrite(LED2_PIN, HIGH)            //Включить светодиод 2
+  #define LED2_Off        digitalWrite(LED2_PIN, LOW)             //Выключить светодиод 2
+#else
+  #define LED2_On
+  #define LED2_Off
+#endif
 #define LED2_FleshH(x)    Led2_flesh = 4*x;           //Мигнуть быстро x раз 2 светодиодом    (1-15) 
 #define LED2_Flesh(x)     Led2_flesh = 64+8*x;        //Мигнуть x раз 2 светодиодом           (1-7)
 #define LED2_FleshL(x)    Led2_flesh = 128+16*x;      //Мигнуть медленно x раз 2 светодиодом  (1-7)     

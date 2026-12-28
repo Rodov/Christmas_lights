@@ -536,7 +536,7 @@ DEFINE_GRADIENT_PALETTE( my_Rainbow_gp ){
 
   
 
-const TProgmemRGBGradientPaletteRef gGradientPalettes[] = {
+const TProgmemRGBGradientPalette_bytes gGradientPalettes[] = {
   my_GreenYellow_gp,                    //Желто зеленая
   Sunset_Real_gp,                       //Закат Красно желтый фиолетово синий
 //  es_rivendell_15_gp,                   //светло зеленый грязножелтый
@@ -581,7 +581,7 @@ const TProgmemRGBGradientPaletteRef gGradientPalettes[] = {
 
 // Count of how many cpt-city gradients are defined:
 const uint8_t gGradientPaletteCount =
-  sizeof( gGradientPalettes) / sizeof( TProgmemRGBGradientPaletteRef );
+  sizeof( gGradientPalettes) / sizeof( TProgmemRGBGradientPalette_bytes );
 
 
 #endif
