@@ -2,26 +2,15 @@
 #ifndef CANDLES_H
 #define CANDLES_H
 
-void candles() {       
-  if (KolLed>=10) {
+// Свечи: каждый огонек теплый и живой - то притухает и краснеет, то снова разгорается
 
-      #if MAX_LEDS < 255  
-        uint8_t x;
-      #else
-        uint16_t x;
-      #endif
-
-      for (x=0; x<KolLed; x++) 
-      {
-        #if CANDLE_40 == 1
-          //Вариант  efimova1969
-          uint8_t flicker= random8(1,80);
-          leds[x] = CRGB(255 - flicker * 2, 150 - flicker, flicker / 2);
-        #else
-          uint8_t flicker= random8(1, 15);
-          leds[x] = CRGB(255 - flicker * 2, 63 - flicker, flicker / 2);
-        #endif
-      }
+void candles() {
+  for (led_t i = 0; i < KolLed; i++) {
+    uint8_t v = leds[i].r;                                    // яркость огонька хранится в его красном цвете
+    if (random8() < 10) v = scale8(v, random8(90, 220));      // порыв ветра
+    else                v = qadd8(v, 1 + v / 32);             // пламя разгорается
+    if (v < 50) v = 50;
+    leds[i] = CRGB(v, scale8(scale8(v, v), 120), 0);
   }
 } // candles()
 

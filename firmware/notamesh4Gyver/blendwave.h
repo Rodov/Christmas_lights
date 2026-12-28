@@ -1,34 +1,20 @@
 //
-#ifndef BLENDWARE_H
-#define BLENDWARE_H
+#ifndef BLENDWAVE_H
+#define BLENDWAVE_H
+
+// Вся гирлянда плавно перетекает из цвета в цвет, граница двух переливов качается туда-сюда.
+// Цвета идут по кругу радуги, поэтому между ними не бывает серого и белого
 
 void blendwave() {
-  CRGB clr1;
-  CRGB clr2;
-  uint8_t speed;
-  #if MAX_LEDS < 255
-    uint8_t loc1;
-  #else
-    uint16_t loc1;
-  #endif
+  uint16_t hue = fx.blend.hue += 40;                          // начальный цвет, в 1/256
+  led_t loc = beatsin16(10, 1, KolLed - 2);                   // граница переливов
+  int16_t step1 = ((int16_t)beatsin8(3, 0, 200) - 100) * 128L / loc;               // насколько меняется цвет
+  int16_t step2 = ((int16_t)beatsin8(4, 0, 200) - 100) * 128L / (KolLed - loc);    // на каждом светодиоде
 
-  if (KolLed>=10) {
-
-    speed = beatsin8(6,0,255);
-
-    clr1 = blend(CHSV(beatsin8(3,0,255),255,255), CHSV(beatsin8(4,0,255),255,255), speed);
-    clr2 = blend(CHSV(beatsin8(4,0,255),255,255), CHSV(beatsin8(3,0,255),255,255), speed);
-
-    #if MAX_LEDS < 255
-      loc1 = beatsin8(10,0,KolLed-1);
-    #else
-      loc1 = beatsin16(10,0,KolLed-1);
-    #endif
-     
-    fill_gradient_RGB(leds, 0, clr2, loc1, clr1);
-    fill_gradient_RGB(leds, loc1, clr2, KolLed-1, clr1);
+  for (led_t i = 0; i < KolLed; i++) {
+    leds[i] = CHSV(hue >> 8, 255, 255);
+    hue += (i < loc) ? step1 * 2 : step2 * 2;
   }
 } // blendwave()
-
 
 #endif

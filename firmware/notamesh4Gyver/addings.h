@@ -4,11 +4,11 @@
     
 #if CANDLE_KOL >0
     ////////////////////////////////////////////////////////////// Свечи
-    DEFINE_GRADIENT_PALETTE( candle_Pal ) {
+    DEFINE_GRADIENT_PALETTE( candle_Pal ) {   //теплый огонек, без белого
       0,   255,  0,  0,   //red
-     90,   255,255,255,  //full white
-    180,   255,255,  0,   //bright yellow
-    255,   255,255,255 }; //full white
+     90,   255, 90,  0,   //orange
+    180,   255,170,  0,   //yellow
+    255,   255, 60,  0 }; //orange
     
     uint8_t PolCandle=1;    //Положение свечи
     
@@ -34,13 +34,7 @@
 ///////////////////////////////////////////////////////////////// Черный фон
 void addbackground() 
 {
-  #if MAX_LEDS < 255
-    uint8_t i; 
-  #else
-    uint16_t i;
-  #endif
-
-   for (i = 0; i < NUM_LEDS ; i++ ) 
+   for (led_t i = 0; i < NUM_LEDS ; i++ ) 
     if (  (leds[i].r < 5) &&
           (leds[i].g < 5) &&
           (leds[i].b < 5) ) {
@@ -55,44 +49,46 @@ void addbackground()
    }
 }
 
-////////////////////////////////////////////////////////////////// Блеск
+////////////////////////////////////////////////////////////////// Блеск: вспышки случайных ярких цветов
 void addglitter( fract8 chanceOfGlitter) 
 {
   if( random8() < chanceOfGlitter) {
     #if TOP_GLITER_ON == 0
-      #if MAX_LEDS < 255
-        leds[ random8(NUM_LEDS-TOP_LENGTH) ] += CRGB::White;
-      #else
-        leds[ random16(NUM_LEDS-TOP_LENGTH) ] += CRGB::White;
-      #endif
+      led_t kol = KolLed;                       //вершина не блестит
     #else
-      #if MAX_LEDS < 255
-        leds[ random8(NUM_LEDS) ] += CRGB::White;
-      #else
-        leds[ random16(NUM_LEDS) ] += CRGB::White;
-      #endif
+      led_t kol = NUM_LEDS;
     #endif
+    if (kol > 0) leds[ random16(kol) ] = CHSV(random8(), 255, 255);
+  }
+}
+
+////////////////////////////////////////////////////////////////// Убрать белый цвет
+// В любом цвете есть белая часть - то, что поровну в красном, зеленом и синем. Убираем из нее 3/4:
+// чистые цвета не меняются, бледные становятся насыщенными, а белый превращается в еле заметный
+void remove_white()
+{
+  for (led_t i = 0; i < NUM_LEDS ; i++ ) {
+    uint8_t w = min(leds[i].r, min(leds[i].g, leds[i].b));
+    if (w > 5) {
+      w -= w / 4;
+      leds[i] -= CRGB(w, w, w);
+    }
   }
 }
 
 ////////////////////////////////////////////////////////////////// Бенгальский огонь
-void sparkler(uint8_t n)       //Бенгальский огонь
+void sparkler(uint8_t n)       //Граница нового эффекта при плавной смене
 // 0 - нет эффектов
-// 1 - Бенгальский огонь
+// 1 - Бенгальский огонь: разноцветные искры
 // 2 - 1 яркий светодиод
 // 3 - метеорит
-// 4 - случайный эффект 
-{ uint8_t kol=3;  
-
-  if ( KolLed< 10 ) kol = KolLed /3;
-  if (kol>=2)
-  { uint8_t nn = n;
-    switch (nn) {
-      case 1 :  for ( uint8_t x = 0; x<kol; x++) leds[ KolLed-random8(kol*2) ] = CRGB::White; break;            //Бенгальский
-      case 2 :  leds[KolLed-1] = CRGB::White; break;                                                            //1 яркий
-      case 3 :  leds[KolLed] = CRGB::White;leds[KolLed-1] = CRGB::Red;leds[KolLed-2] = CRGB::Violet; break;     //Метеорит
-    }
-  }      
+{
+  if (KolLed < 10 || KolLed >= NUM_LEDS) return;
+  switch (n) {
+    case 1 :  for ( uint8_t x = 0; x<3; x++) leds[ KolLed-random8(6) ] = CHSV(random8(), 255, 255); break;     //Бенгальский
+    case 2 :  leds[KolLed-1] = CHSV(millis() >> 3, 255, 255); break;                                           //1 яркий
+    case 3 :  leds[KolLed] = CRGB(255,160,0);leds[KolLed-1] = CRGB::Red;leds[KolLed-2] = CRGB(140,0,255); break; //Метеорит
+  }
 }
 
 #if TOP_LENGTH >0

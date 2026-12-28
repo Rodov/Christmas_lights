@@ -2,68 +2,42 @@
 #ifndef FIRE_H
 #define FIRE_H
 
-void fire() {                                         // The fill_rainbow call doesn't support brightness levels
-  if (KolLed>=10) {
+/* Огонь: языки пламени поднимаются, остывают и гаснут.
+ *
+ * По эффекту Fire2012 (Mark Kriegsman, FastLED). Чтобы не занимать память под отдельный массив,
+ * температура каждой точки хранится прямо в ее цвете: 0..63 - красный, 64..127 - от красного к желтому.
+ * До белого пламя не доходит.
+ */
 
-      #if MAX_LEDS < 255  
-        uint8_t x=KolLed /10;                             // Координаты
-        uint8_t k1=    random8(x*2);            //Жар
-        uint8_t k2=    random8(x*2) + k1;       //Огонь
-        uint8_t k3=x*3 + random8(x*4);          //Пламя
-        uint8_t k4=KolLed-1;                    //Дым
-        if ((k4 - k2)< k3) k3=k4;
-        else k3=k3+k2;
- 
-      #else
-        uint16_t x=KolLed /10;
-        uint16_t k1=      random8(x*2);          //Жар
-        uint16_t k2=      random8(x*2) + k1;     //Огонь
-        uint16_t k3=x*3 + random8(x*4);          //Пламя
-        uint16_t k4=KolLed-1;                    //Дым
-        if ((k4 - k2)< k3) k3=k4;
-        else k3=k3+k2;
-      #endif
+#if TOP_POSITION == 1                                         // где низ елки (откуда растет пламя)
+  #define FIRE_LED(i)  (KolLed - 1 - (i))
+#elif TOP_POSITION == 2
+  #define FIRE_LED(i)  (i)
+#else
+  #define FIRE_LED(i)  (fxback ? KolLed - 1 - (i) : (i))
+#endif
 
-     #if TOP_POSITION == 0     
-       if( thisdir == 1) {        //направление
-     #endif
+uint8_t fire_get(led_t i) {
+  const CRGB &c = leds[FIRE_LED(i)];
+  return (c.r == 255) ? 64 + (c.g >> 2) : (c.r >> 2);
+}
 
-     #if (TOP_POSITION == 0) || (TOP_POSITION == 2) 
-        fill_gradient_RGB(leds, 0,  CRGB::White,  k1,       CRGB::Yellow);            //Градинет
-        fill_gradient_RGB(leds, k1, CRGB::Yellow, k2,       CRGB::Red);
-        fill_gradient_RGB(leds, k2, CRGB::Red, k3, CRGB::Black);
-        if ( k3< k4)
-          fill_gradient_RGB(leds, k3, CRGB::Black, k4, CRGB::Black);
-        for (uint8_t y=0; y<x; y++) leds[random16(k2,KolLed-1)] = CRGB::Red;
-     #endif
-          
-     #if TOP_POSITION == 0     
-       } else {
-     #endif
+void fire_set(led_t i, uint8_t heat) {
+  leds[FIRE_LED(i)] = (heat < 64) ? CRGB(heat << 2, 0, 0) : CRGB(255, (heat - 64) << 2, 0);
+}
 
-     #if (TOP_POSITION == 0) || (TOP_POSITION == 1) 
-        k1 = KolLed - 1 - k1;                                                       //Поворот
-        k2 = KolLed - 1 - k2; 
-        #if MAX_LEDS < 255
-          if ((KolLed - 1)< k3) k3=0;
-          else  k3 = KolLed - 1 - k3;
-        #else
-          k3 = KolLed - 1 - k3;
-        #endif
+void fire() {
+  uint8_t cooling = 270 / KolLed + 2;
 
-        fill_gradient_RGB(leds, k1,  CRGB::White,  k4,       CRGB::Yellow);           //Градиент
-        fill_gradient_RGB(leds, k2, CRGB::Yellow, k1,       CRGB::Red);
-        fill_gradient_RGB(leds, k3, CRGB::Red, k2, CRGB::Black);
-        if ( k3> 0)
-          fill_gradient_RGB(leds, 0, CRGB::Black, k3, CRGB::Black);
-        for (uint8_t y=0; y<x; y++) leds[random16(k2)] = CRGB::Red;
-     #endif
-          
-     #if TOP_POSITION == 0     
-       }
-     #endif
+  for (led_t i = 0; i < KolLed; i++)                          // 1. все понемногу остывает
+    fire_set(i, qsub8(fire_get(i), random8(cooling)));
+  for (led_t i = KolLed - 1; i >= 2; i--)                     // 2. жар поднимается вверх и рассеивается
+    fire_set(i, (fire_get(i - 1) + fire_get(i - 2) * 2) / 3);
+  if (random8() < 130) {                                      // 3. внизу вспыхивают новые искры
+    uint8_t y = random8(7);
+    uint8_t heat = fire_get(y) + random8(80, 127);
+    fire_set(y, heat > 127 ? 127 : heat);
   }
-
 } // fire()
 
 #endif

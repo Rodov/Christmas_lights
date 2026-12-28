@@ -5,10 +5,8 @@
 // From ColorWavesWithPalettes by Mark Kriegsman: https://gist.github.com/kriegsman/8281905786e8b2632aeb
 
 
-// Gradient Color Palette definitions for 33 different cpt-city color palettes.
-//    956 bytes of PROGMEM for all of the palettes together,
-//   +618 bytes of PROGMEM for gradient palette code (AVR).
-//  1,494 bytes total for all 34 color palettes and associated code.
+// Здесь только цветные палитры: белые и белёсые (где цвет уходит в белый, серый или бледный) убраны.
+// Чтобы отключить палитру, закомментируйте её строку в списке gGradientPalettes в конце файла.
 
 // Gradient palette "ib_jul01_gp", originally from
 // http://soliton.vm.bytemark.co.uk/pub/cpt-city/ing/xmas/tn/ib_jul01.png.index.html
@@ -48,17 +46,6 @@ DEFINE_GRADIENT_PALETTE( es_vintage_01_gp ) {
   229,   4,  1,  1,
   255,   4,  1,  1};
 
-// Gradient palette "es_rivendell_15_gp", originally from
-// http://soliton.vm.bytemark.co.uk/pub/cpt-city/es/rivendell/tn/es_rivendell_15.png.index.html
-// converted for FastLED with gammas (2.6, 2.2, 2.5)
-// Size: 20 bytes of program space.
-
-DEFINE_GRADIENT_PALETTE( es_rivendell_15_gp ) {
-    0,   1, 14,  5,
-  101,  16, 36, 14,
-  165,  56, 68, 30,
-  242, 150,156, 99,
-  255, 150,156, 99};
 
 // Gradient palette "rgi_15_gp", originally from
 // http://soliton.vm.bytemark.co.uk/pub/cpt-city/ds/rgi/tn/rgi_15.png.index.html
@@ -97,17 +84,6 @@ DEFINE_GRADIENT_PALETTE( Analogous_1_gp ) {
   191, 142,  0, 45,
   255, 255,  0,  0};
 
-// Gradient palette "es_pinksplash_08_gp", originally from
-// http://soliton.vm.bytemark.co.uk/pub/cpt-city/es/pink_splash/tn/es_pinksplash_08.png.index.html
-// converted for FastLED with gammas (2.6, 2.2, 2.5)
-// Size: 20 bytes of program space.
-
-DEFINE_GRADIENT_PALETTE( es_pinksplash_08_gp ) {
-    0, 126, 11,255,
-  127, 197,  1, 22,
-  175, 210,157,172,
-  221, 157,  3,112,
-  255, 157,  3,112};
 
 // Gradient palette "es_pinksplash_07_gp", originally from
 // http://soliton.vm.bytemark.co.uk/pub/cpt-city/es/pink_splash/tn/es_pinksplash_07.png.index.html
@@ -136,64 +112,6 @@ DEFINE_GRADIENT_PALETTE( Coral_reef_gp ) {
   139,  10, 73,111,
   255,   1, 34, 71};
 
-// Gradient palette "es_ocean_breeze_068_gp", originally from
-// http://soliton.vm.bytemark.co.uk/pub/cpt-city/es/ocean_breeze/tn/es_ocean_breeze_068.png.index.html
-// converted for FastLED with gammas (2.6, 2.2, 2.5)
-// Size: 24 bytes of program space.
-
-DEFINE_GRADIENT_PALETTE( es_ocean_breeze_068_gp ) {
-    0, 100,156,153,
-   51,   1, 99,137,
-  101,   1, 68, 84,
-  104,  35,142,168,
-  178,   0, 63,117,
-  255,   1, 10, 10};
-
-// Gradient palette "es_ocean_breeze_036_gp", originally from
-// http://soliton.vm.bytemark.co.uk/pub/cpt-city/es/ocean_breeze/tn/es_ocean_breeze_036.png.index.html
-// converted for FastLED with gammas (2.6, 2.2, 2.5)
-// Size: 16 bytes of program space.
-
-DEFINE_GRADIENT_PALETTE( es_ocean_breeze_036_gp ) {
-    0,   1,  6,  7,
-   89,   1, 99,111,
-  153, 144,209,255,
-  255,   0, 73, 82};
-
-// Gradient palette "departure_gp", originally from
-// http://soliton.vm.bytemark.co.uk/pub/cpt-city/mjf/tn/departure.png.index.html
-// converted for FastLED with gammas (2.6, 2.2, 2.5)
-// Size: 88 bytes of program space.
-
-DEFINE_GRADIENT_PALETTE( departure_gp ) {
-    0,   8,  3,  0,
-   42,  23,  7,  0,
-   63,  75, 38,  6,
-   84, 169, 99, 38,
-  106, 213,169,119,
-  116, 255,255,255,
-  138, 135,255,138,
-  148,  22,255, 24,
-  170,   0,255,  0,
-  191,   0,136,  0,
-  212,   0, 55,  0,
-  255,   0, 55,  0};
-
-// Gradient palette "es_landscape_64_gp", originally from
-// http://soliton.vm.bytemark.co.uk/pub/cpt-city/es/landscape/tn/es_landscape_64.png.index.html
-// converted for FastLED with gammas (2.6, 2.2, 2.5)
-// Size: 36 bytes of program space.
-
-DEFINE_GRADIENT_PALETTE( es_landscape_64_gp ) {
-    0,   0,  0,  0,
-   37,   2, 25,  1,
-   76,  15,115,  5,
-  127,  79,213,  1,
-  128, 126,211, 47,
-  130, 188,209,247,
-  153, 144,182,205,
-  204,  59,117,250,
-  255,   1, 37,192};
 
 // Gradient palette "es_landscape_33_gp", originally from
 // http://soliton.vm.bytemark.co.uk/pub/cpt-city/es/landscape/tn/es_landscape_33.png.index.html
@@ -208,32 +126,6 @@ DEFINE_GRADIENT_PALETTE( es_landscape_33_gp ) {
    66,  39,142, 74,
   255,   1,  4,  1};
 
-// Gradient palette "rainbowsherbet_gp", originally from
-// http://soliton.vm.bytemark.co.uk/pub/cpt-city/ma/icecream/tn/rainbowsherbet.png.index.html
-// converted for FastLED with gammas (2.6, 2.2, 2.5)
-// Size: 28 bytes of program space.
-
-DEFINE_GRADIENT_PALETTE( rainbowsherbet_gp ) {
-    0, 255, 33,  4,
-   43, 255, 68, 25,
-   86, 255,  7, 25,
-  127, 255, 82,103,
-  170, 255,255,242,
-  209,  42,255, 22,
-  255,  87,255, 65};
-
-// Gradient palette "gr65_hult_gp", originally from
-// http://soliton.vm.bytemark.co.uk/pub/cpt-city/hult/tn/gr65_hult.png.index.html
-// converted for FastLED with gammas (2.6, 2.2, 2.5)
-// Size: 24 bytes of program space.
-
-DEFINE_GRADIENT_PALETTE( gr65_hult_gp ) {
-    0, 247,176,247,
-   48, 255,136,255,
-   89, 220, 29,226,
-  160,   7, 82,178,
-  216,   1,124,109,
-  255,   1,124,109};
 
 // Gradient palette "gr64_hult_gp", originally from
 // http://soliton.vm.bytemark.co.uk/pub/cpt-city/hult/tn/gr64_hult.png.index.html
@@ -264,18 +156,6 @@ DEFINE_GRADIENT_PALETTE( GMT_drywet_gp ) {
   212,   1,  1,111,
   255,   1,  7, 33};
 
-// Gradient palette "ib15_gp", originally from
-// http://soliton.vm.bytemark.co.uk/pub/cpt-city/ing/general/tn/ib15.png.index.html
-// converted for FastLED with gammas (2.6, 2.2, 2.5)
-// Size: 24 bytes of program space.
-
-DEFINE_GRADIENT_PALETTE( ib15_gp ) {
-    0, 113, 91,147,
-   72, 157, 88, 78,
-   89, 208, 85, 33,
-  107, 255, 29, 11,
-  141, 137, 31, 39,
-  255,  59, 33, 89};
 
 // Gradient palette "Fuschia_7_gp", originally from
 // http://soliton.vm.bytemark.co.uk/pub/cpt-city/ds/fuschia/tn/Fuschia-7.png.index.html
@@ -300,57 +180,6 @@ DEFINE_GRADIENT_PALETTE( es_emerald_dragon_08_gp ) {
   178,  13, 43,  1,
   255,   2, 10,  1};
 
-// Gradient palette "lava_gp", originally from
-// http://soliton.vm.bytemark.co.uk/pub/cpt-city/neota/elem/tn/lava.png.index.html
-// converted for FastLED with gammas (2.6, 2.2, 2.5)
-// Size: 52 bytes of program space.
-
-DEFINE_GRADIENT_PALETTE( lava_gp ) {
-    0,   0,  0,  0,
-   46,  18,  0,  0,
-   96, 113,  0,  0,
-  108, 142,  3,  1,
-  119, 175, 17,  1,
-  146, 213, 44,  2,
-  174, 255, 82,  4,
-  188, 255,115,  4,
-  202, 255,156,  4,
-  218, 255,203,  4,
-  234, 255,255,  4,
-  244, 255,255, 71,
-  255, 255,255,255};
-
-// Gradient palette "fire_gp", originally from
-// http://soliton.vm.bytemark.co.uk/pub/cpt-city/neota/elem/tn/fire.png.index.html
-// converted for FastLED with gammas (2.6, 2.2, 2.5)
-// Size: 28 bytes of program space.
-
-DEFINE_GRADIENT_PALETTE( fire_gp ) {
-    0,   1,  1,  0,
-   76,  32,  5,  0,
-  146, 192, 24,  0,
-  197, 220,105,  5,
-  240, 252,255, 31,
-  250, 252,255,111,
-  255, 255,255,255};
-
-// Gradient palette "Colorfull_gp", originally from
-// http://soliton.vm.bytemark.co.uk/pub/cpt-city/nd/atmospheric/tn/Colorfull.png.index.html
-// converted for FastLED with gammas (2.6, 2.2, 2.5)
-// Size: 44 bytes of program space.
-
-DEFINE_GRADIENT_PALETTE( Colorfull_gp ) {
-    0,  10, 85,  5,
-   25,  29,109, 18,
-   60,  59,138, 42,
-   93,  83, 99, 52,
-  106, 110, 66, 64,
-  109, 123, 49, 65,
-  113, 139, 35, 66,
-  116, 192,117, 98,
-  124, 255,255,137,
-  168, 100,180,155,
-  255,  22,121,174};
 
 // Gradient palette "Magenta_Evening_gp", originally from
 // http://soliton.vm.bytemark.co.uk/pub/cpt-city/nd/atmospheric/tn/Magenta_Evening.png.index.html
@@ -366,23 +195,6 @@ DEFINE_GRADIENT_PALETTE( Magenta_Evening_gp ) {
   108, 123,  2, 51,
   255,  46,  9, 35};
 
-// Gradient palette "Pink_Purple_gp", originally from
-// http://soliton.vm.bytemark.co.uk/pub/cpt-city/nd/atmospheric/tn/Pink_Purple.png.index.html
-// converted for FastLED with gammas (2.6, 2.2, 2.5)
-// Size: 44 bytes of program space.
-
-DEFINE_GRADIENT_PALETTE( Pink_Purple_gp ) {
-    0,  19,  2, 39,
-   25,  26,  4, 45,
-   51,  33,  6, 52,
-   76,  68, 62,125,
-  102, 118,187,240,
-  109, 163,215,247,
-  114, 217,244,255,
-  122, 159,149,221,
-  149, 113, 78,188,
-  183, 128, 57,155,
-  255, 146, 40,123};
 
 // Gradient palette "Sunset_Real_gp", originally from
 // http://soliton.vm.bytemark.co.uk/pub/cpt-city/nd/atmospheric/tn/Sunset_Real.png.index.html
@@ -418,19 +230,6 @@ DEFINE_GRADIENT_PALETTE( es_autumn_19_gp ) {
   249,  17,  1,  1,
   255,  17,  1,  1};
 
-// Gradient palette "BlacK_Blue_Magenta_White_gp", originally from
-// http://soliton.vm.bytemark.co.uk/pub/cpt-city/nd/basic/tn/BlacK_Blue_Magenta_White.png.index.html
-// converted for FastLED with gammas (2.6, 2.2, 2.5)
-// Size: 28 bytes of program space.
-
-DEFINE_GRADIENT_PALETTE( BlacK_Blue_Magenta_White_gp ) {
-    0,   0,  0,  0,
-   42,   0,  0, 45,
-   84,   0,  0,255,
-  127,  42,  0,255,
-  170, 255,  0,255,
-  212, 255, 55,255,
-  255, 255,255,255};
 
 // Gradient palette "BlacK_Magenta_Red_gp", originally from
 // http://soliton.vm.bytemark.co.uk/pub/cpt-city/nd/basic/tn/BlacK_Magenta_Red.png.index.html
@@ -501,23 +300,6 @@ DEFINE_GRADIENT_PALETTE( bhw1_28_gp ) {
 DEFINE_GRADIENT_PALETTE( my_GreenYellow_gp ){
     0,   0, 128,  0,
   255, 255, 255,  0 };
-
-DEFINE_GRADIENT_PALETTE( my_BlueYellow_gp ){
-    0,   0,   0,  255,
-  255, 255, 255,  0 };
-
-DEFINE_GRADIENT_PALETTE( my_FuchsiaYellow_gp ){
-    0,   255,   0,  255,
-  255, 255, 255,  0 };
-
-DEFINE_GRADIENT_PALETTE( my_Flag_gp ){
-    0, 255,   0,   0,
-   78, 255,   0,   0,
-   83,   0,   0, 255,
-  168,   0,   0, 255,
-  173, 255, 255, 255,
-  255, 255, 255, 255 };
-
 DEFINE_GRADIENT_PALETTE( my_Rainbow_gp ){
     0, 255,   0,   0,
    35, 255,   0,   0,
@@ -539,43 +321,26 @@ DEFINE_GRADIENT_PALETTE( my_Rainbow_gp ){
 const TProgmemRGBGradientPalette_bytes gGradientPalettes[] = {
   my_GreenYellow_gp,                    //Желто зеленая
   Sunset_Real_gp,                       //Закат Красно желтый фиолетово синий
-//  es_rivendell_15_gp,                   //светло зеленый грязножелтый
-  es_ocean_breeze_036_gp,               //Океанский бриз темносиний синий голубой синий
   rgi_15_gp,                            //Фиолетовый красный фиолетовый красный филдетовый
   retro2_16_gp,                         //золотой 
   Analogous_1_gp,                       //Синекрасный
-  es_pinksplash_08_gp,                  //карамелька  фиолетово красный белый красный
   Coral_reef_gp,                        //океан аквамарин голубой
-  my_BlueYellow_gp,                     //синежелтый
-//  es_ocean_breeze_068_gp,               //океан
   es_pinksplash_07_gp,                  //красный фиолетовый красный фиолетовый красный
 //  es_vintage_01_gp,                     // темнокоричневый желтый темнокоричневый
-//  departure_gp,                         // темнокоричневый белый светлозеленый
-//  es_landscape_64_gp,                   // темнозеленый геленый белый желто синий
-//  es_landscape_33_gp,                   // темнокоричневый желтый голуюой синий темносиний
-  rainbowsherbet_gp,                    // оранжевый розовый красный фиолетовый желтый зеленый
-  my_FuchsiaYellow_gp,                  // фиолетово желтый
-  gr65_hult_gp,                         // светлорозовый розовый фиолетовый бирюзовый голубой
+  es_landscape_33_gp,                   // красный оранжевый зеленый
   gr64_hult_gp,                         // бирюзовый желтый бирюзовый
   GMT_drywet_gp,                        // желто голубой синий
   ib_jul01_gp,                          // красный синий билюзовый желтый красный
 //  es_vintage_57_gp,                     // темнокоричневый желтый
-//  ib15_gp,                              // светлофиолетовый розовый фиолетовый
   Fuschia_7_gp,                         // фиолетовый розовый фиолетовый
   es_emerald_dragon_08_gp,              // светло зеленый зеленый
-//  lava_gp,                              // темнокоричневый красный оранжевый желтый белый
-//  fire_gp,                              // темнокоричневый красный оранжевый желтый белый
-  Colorfull_gp,                         // зеленый светлозеленый фиолетовый желтый голубой
   Magenta_Evening_gp,                   // фиолетовый розовый фиолетовый
-//  Pink_Purple_gp,                       // фиолетовый голубой желтый розовый
-  es_autumn_19_gp,                      // переливающийся красный красный белый желтый белый желтый белый красный красный
-//  BlacK_Blue_Magenta_White_gp,
-//  BlacK_Magenta_Red_gp,
-//  BlacK_Red_Magenta_Yellow_gp,
+  es_autumn_19_gp,                      // темнокрасный, золотой, рыжий
+  BlacK_Magenta_Red_gp,                 // черный синий фиолетовый красный
+  BlacK_Red_Magenta_Yellow_gp,          // черный красный фиолетовый желтый
   Blue_Cyan_Yellow_gp,                  // синий голубой зеленый желтый
   bhw1_28_gp,                           // фиолетовый голубой фиолетовый розовый фиолетовый
   my_Rainbow_gp,                        // радуга
-  my_Flag_gp                            // флаг красный синий белый
   };                       
 
 

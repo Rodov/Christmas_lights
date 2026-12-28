@@ -2,25 +2,26 @@
 //----------------- IR Receiver and Button Command Processing ---------------------------------------------
 #if ( IR_ON == 1 || KEY_ADC_ON == 1 || KEY_GYVER_ON >0 )
 
+// Включить эффект по номеру. Автосмена останавливается
 void SetMode (uint8_t Mode)
-{  SetOff(demorun); 
-  #if CHANGE_ON == 1
-    newMode = Mode;
-    StepMode = 1;
-    #if CHANGE_SPARK == 4
-      rand_spark = random8(3)+1;  
-    #endif
-  #else
-    ledMode = Mode;
-    meshwait();
-    strobe_mode(Mode,1);                                 // Does NOT reset to 0.
-  #endif
-  #if CANDLE_KOL >0
-    PolCandle = random8(CANDLE_KOL);
-  #endif
+{
+  SetOff(demorun);
+  for (uint8_t i = 0; i < list_count(); i++)                      // запомним его место в списке, чтобы "следующий" шел от него
+    if (list_mode(i) == Mode) { mode_pos = i; break; }
+  start_mode(Mode);
 }
 
 void getirl() {                                                   // This is the IR function that gets the value and selects/performs command.
+
+  if (Protocol) random16_add_entropy(micros());                   // момент нажатия всегда разный: случайный порядок не повторяется
+
+  if (Protocol && !power_on) {                                    // Гирлянда выключена: любая кнопка только включает ее
+    #if Command_Stop
+      if (Command != Command_Stop)
+    #endif
+    set_power(true);
+    Protocol = 0;
+  }
 
   if (Protocol) {
 
@@ -77,7 +78,7 @@ void getirl() {                                                   // This is the
 
         #if Command_Reset
           case Command_Reset :              ///////////////////////////////////////////////////////////////////////////  Сброс всех настроек 
-                                    ledMode = 0; strobe_mode(ledMode,1); FastLED.show(); bootme(); 
+                                    bootme(); 
                                     #if LOG_ON == 1
                                         Serial.println(F("Reset"));
                                     #endif
@@ -85,51 +86,20 @@ void getirl() {                                                   // This is the
         #endif
 
         #if Command_Stop
-          case Command_Stop :              ///////////////////////////////////////////////////////////////////////////  Стоп 
-                                    SetOff(demorun); 
-                                    ledMode = 255; palchg=0;
-                                    solid = CRGB::Black;
-                                    FastLED.setBrightness(0);
-                                    #if LOG_ON == 1
-                                      Serial.println(F("Stop"));
-                                    #endif
+          case Command_Stop :   //////////////////////////////////////////////////////////////////////////  Стоп
+                                    set_power(false);
                                     break;         
         #endif
 
         #if Command_Start
-          case Command_Start :              ///////////////////////////////////////////////////////////////////////////  Старт 
-                                    SetOn(demorun);  
-                                    ledMode = newMode;    
-                                    FastLED.setBrightness(max_bright);
-                                    #if LOG_ON == 1
-                                      Serial.println(F("Start"));
-                                    #endif
+          case Command_Start :   //////////////////////////////////////////////////////////////////////////  Старт
+                                    set_power(true);
                                     break;         
         #endif
 
         #if Command_Start_Stop
-          case Command_Start_Stop :         ///////////////////////////////////////////////////////////////////////////  Старт/Стоп 
-                                    if (TestOff(demorun) )
-                                    {
-                                        SetOn(demorun); 
-                                        #if CHANGE_ON == 1
-                                          ledMode = newMode;   
-                                        #endif 
-                                        FastLED.setBrightness(max_bright);
-                                        #if LOG_ON == 1
-                                          Serial.println(F("Start"));
-                                        #endif
-                                    }
-                                    else
-                                    {
-                                        SetOff(demorun);
-                                        ledMode = 255; palchg=0;
-                                        solid = CRGB::Black;
-                                        FastLED.setBrightness(0);
-                                        #if LOG_ON == 1
-                                          Serial.println(F("Stop"));
-                                        #endif
-                                     }
+          case Command_Start_Stop :   //////////////////////////////////////////////////////////////////////////  Старт/Стоп
+                                    set_power(false);                 // включение обрабатывается выше
                                     break;         
         #endif
 
@@ -181,7 +151,7 @@ void getirl() {                                                   // This is the
 
         #if Command_Setup_Mode_On
           case Command_Setup_Mode_On : ///////////////////////////////////////////////////////////////////////////  Перейти в режим настройки
-                                    if (demorun< 100) demorun += 100; ledMode = 200;
+                                    SetOff(demorun); ledMode = 220;
                                     LED2_On;                                                      //Включить светодиод
                                     #if LOG_ON == 1
                                       Serial.println(F("Setup Mode On "));
@@ -299,181 +269,33 @@ void getirl() {                                                   // This is the
         #endif
 
         #if Command_Previous_mode
-          case Command_Previous_mode :          ///////////////////////////////////////////////////////////////////////////  Предыдущий эффект
+          case Command_Previous_mode :   //////////////////////////////////////////////////////////////////////////  Предыдущий эффект (порядок - по DEMO_MODE). Останавливает автосмену
                                     if (Protocol == 1) {          //отключить повтор
-                                          #if CHANGE_ON == 1
-                                            if (newMode>0)  SetMode(newMode-1);
-                                            else            SetMode(maxMode-1);
-                                          #else
-                                            if (ledMode>0)  SetMode(ledMode-1);
-                                            else            SetMode(maxMode-1);
-                                          #endif
-                                      #if LOG_ON == 1
-                                        Serial.println(F("Previous mode"));
-                                      #endif
+                                      next_mode(false); SetOff(demorun);
                                     }
                                     break;         
         #endif
 
         #if Command_Previous_mode_Demo
-          case Command_Previous_mode_Demo :          ///////////////////////////////////////////////////////////////////////////  Предыдущий эффект. Оставляет демонстрационный режим
+          case Command_Previous_mode_Demo :   //////////////////////////////////////////////////////////////////////////  Предыдущий эффект (порядок - по DEMO_MODE). Автосмена продолжается
                                     if (Protocol == 1) {          //отключить повтор
-                                          #if CHANGE_ON == 1
-                                            if (newMode>0)  SetMode(newMode-1);
-                                            else            SetMode(maxMode-1);
-                                          #else
-                                            if (ledMode>0)  SetMode(ledMode-1);
-                                            else            SetMode(maxMode-1);
-                                          #endif
-                                      SetOn(demorun);
-                                      #if LOG_ON == 1
-                                        Serial.println(F("Previous mode + Demo"));
-                                      #endif
+                                      next_mode(false); SetOn(demorun);
                                     }
                                     break;         
         #endif
         
         #if Command_Next_mode
-          case Command_Next_mode :              ///////////////////////////////////////////////////////////////////////////  Следующий эффект
+          case Command_Next_mode :   //////////////////////////////////////////////////////////////////////////  Следующий эффект (порядок - по DEMO_MODE). Останавливает автосмену
                                     if (Protocol == 1) {          //отключить повтор
-                                          #if CHANGE_ON == 1
-                                            if (newMode >=(maxMode-1))  SetMode(0);
-                                            else                      SetMode(newMode+1);
-                                          #else
-                                            if (ledMode >=(maxMode-1))  SetMode(0);
-                                            else                      SetMode(ledMode+1);
-                                          #endif
-                                      #if LOG_ON == 1
-                                        Serial.println(F("Next mode"));
-                                      #endif
+                                      next_mode(true); SetOff(demorun);
                                     }
                                     break;         
         #endif
 
         #if Command_Next_mode_Demo
-          case Command_Next_mode_Demo :              ///////////////////////////////////////////////////////////////////////////  Следующий эффект. Оставлякт демонстрационный режим
+          case Command_Next_mode_Demo :   //////////////////////////////////////////////////////////////////////////  Следующий эффект (порядок - по DEMO_MODE). Автосмена продолжается
                                     if (Protocol == 1) {          //отключить повтор
-                                          #if CHANGE_ON == 1
-                                            if (newMode >=(maxMode-1))  SetMode(0);
-                                            else                      SetMode(newMode+1);
-                                          #else
-                                            if (ledMode >=(maxMode-1))  SetMode(0);
-                                            else                      SetMode(ledMode+1);
-                                          #endif
-                                      SetOn(demorun);
-                                      #if LOG_ON == 1
-                                        Serial.println(F("Next mode + Demo"));
-                                      #endif
-                                    }
-                                    break;         
-        #endif
-
-        #if Command_Previous_my_mode
-          case Command_Previous_my_mode : ///////////////////////////////////////////////////////////////////////////  Предыдущий эффект с учетом выбраных режимов. Отключает демонстрационный режим
-                                    if (Protocol == 1) {          //отключить повтор
-                                      switch (demorun)  {
-                                        #ifdef MY_MODE
-                                          case 3: case 4: case 103: case 104:
-                                            if (tek_my_mode==0) tek_my_mode=my_mode_count-1;
-                                            else tek_my_mode--;
-                                            SetMode(pgm_read_byte(my_mode+tek_my_mode));    
-                                          break; 
-                                        #endif  
-                                        default :         
-                                          #if CHANGE_ON == 1
-                                            if (newMode>0)  SetMode(newMode-1);
-                                            else            SetMode(maxMode-1);
-                                          #else
-                                            if (ledMode>0)  SetMode(ledMode-1);
-                                            else            SetMode(maxMode-1);
-                                          #endif
-                                      }
-                                      #if LOG_ON == 1
-                                        Serial.println(F("Previous mode"));
-                                      #endif
-                                    }
-                                    break;         
-        #endif
-
-        #if Command_Previous_my_mode_Demo
-          case Command_Previous_my_mode_Demo : //////////////////////////////////////////////////////////////////////  Предыдущий эффект с учетом выбраных режимов. Оставляет демонстрационный режим
-                                    if (Protocol == 1) {          //отключить повтор
-                                      switch (demorun)  {
-                                        #ifdef MY_MODE
-                                          case 3: case 4: case 103: case 104:
-                                            if (tek_my_mode==0) tek_my_mode=my_mode_count-1;
-                                            else tek_my_mode--;
-                                            SetMode(pgm_read_byte(my_mode+tek_my_mode));    
-                                          break; 
-                                        #endif  
-                                        default :         
-                                          #if CHANGE_ON == 1
-                                            if (newMode>0)  SetMode(newMode-1);
-                                            else            SetMode(maxMode-1);
-                                          #else
-                                            if (ledMode>0)  SetMode(ledMode-1);
-                                            else            SetMode(maxMode-1);
-                                          #endif
-                                      }
-                                      SetOn(demorun);
-                                      #if LOG_ON == 1
-                                        Serial.println(F("Previous mode + Demo"));
-                                      #endif
-                                    }
-                                    break;         
-        #endif
-
-        #if Command_Next_my_mode
-          case Command_Next_my_mode : ///////////////////////////////////////////////////////////////////////////////  Следующий эффект с учетом выбраных режимов. Отключает демонстрационный режим
-                                    if (Protocol == 1) {          //отключить повтор
-                                      switch (demorun)  {
-                                        #ifdef MY_MODE
-                                          case 3: case 4: case 103: case 104:
-                                            if (tek_my_mode>=(my_mode_count-1)) tek_my_mode=0;
-                                            else tek_my_mode++;                                            
-                                            SetMode(pgm_read_byte(my_mode+tek_my_mode));    
-                                          break; 
-                                        #endif  
-                                        default :   
-                                          #if CHANGE_ON == 1
-                                            if (newMode >=(maxMode-1))  SetMode(0);
-                                            else                      SetMode(newMode+1);
-                                          #else
-                                            if (ledMode >=(maxMode-1))  SetMode(0);
-                                            else                      SetMode(ledMode+1);
-                                          #endif
-                                      }
-                                      #if LOG_ON == 1
-                                        Serial.println(F("Next mode"));
-                                      #endif
-                                    }
-                                    break;         
-        #endif
-
-        #if Command_Next_my_mode_Demo
-          case Command_Next_my_mode_Demo : ///////////////////////////////////////////////////////////////////////////  Следующий эффект с учетом выбраных режимов. Оставлякт демонстрационный режим
-                                    if (Protocol == 1) {          //отключить повтор
-                                      switch (demorun)  {
-                                        #ifdef MY_MODE
-                                          case 3: case 4: case 103: case 104:
-                                            if (tek_my_mode>=(my_mode_count-1)) tek_my_mode=0;
-                                            else tek_my_mode++;                                            
-                                            SetMode(pgm_read_byte(my_mode+tek_my_mode));    
-                                          break; 
-                                        #endif  
-                                        default :         
-                                          #if CHANGE_ON == 1
-                                            if (newMode >=(maxMode-1))  SetMode(0);
-                                            else                      SetMode(newMode+1);
-                                          #else
-                                            if (ledMode >=(maxMode-1))  SetMode(0);
-                                            else                      SetMode(ledMode+1);
-                                          #endif
-                                      }
-                                      SetOn(demorun);
-                                      #if LOG_ON == 1
-                                        Serial.println(F("Next mode + Demo"));
-                                      #endif
+                                      next_mode(true); SetOn(demorun);
                                     }
                                     break;         
         #endif
@@ -602,7 +424,7 @@ void getirl() {                                                   // This is the
           case Command_SetMode_1X :                /////////////////////////////////////////////////////////////////////////// Набор номера выбор эффекта десядки кнопка +10
                                       if (Protocol == 1) {          //отключить повтор
                                         IR_New_Mode += 10;
-                                        if (IR_New_Mode >maxMode) IR_New_Mode= IR_New_Mode % 10;
+                                        if (IR_New_Mode >= maxMode) IR_New_Mode= IR_New_Mode % 10;
                                         IR_Time_Mode = millis();//время последнего нажатия
                                         #if LOG_ON == 1
                                             Serial.print(F("Press +10 Mode: "));Serial.println(IR_New_Mode);
@@ -850,98 +672,7 @@ void getirl() {                                                   // This is the
           case Command_Mode_23 :                ///////////////////////////////////////////////////////////////////////////  Эффект 23
                                     SetMode (23);   break; 
         #endif
-        
-        #if Command_Mode_24
-          case Command_Mode_24 :                ///////////////////////////////////////////////////////////////////////////  Эффект 24
-                                    SetMode (24);   break; 
-        #endif
-        
-        #if Command_Mode_25
-          case Command_Mode_25 :                ///////////////////////////////////////////////////////////////////////////  Эффект 25
-                                    SetMode (25);   break; 
-        #endif
-        
-        #if Command_Mode_26
-          case Command_Mode_26 :                ///////////////////////////////////////////////////////////////////////////  Эффект 26
-                                    SetMode (26);   break; 
-        #endif
-        
-        #if Command_Mode_27
-          case Command_Mode_27 :                ///////////////////////////////////////////////////////////////////////////  Эффект 27
-                                    SetMode (27);   break; 
-        #endif
 
-        #if Command_Mode_28
-          case Command_Mode_28 :                ///////////////////////////////////////////////////////////////////////////  Эффект 28
-                                    SetMode (28);   break; 
-        #endif
-        
-        #if Command_Mode_29
-          case Command_Mode_29 :                ///////////////////////////////////////////////////////////////////////////  Эффект 29
-                                    SetMode (29);   break; 
-        #endif
-        
-        #if Command_Mode_30
-          case Command_Mode_30 :               ///////////////////////////////////////////////////////////////////////////  Эффект 30
-                                    SetMode (30);   break; 
-        #endif
-        
-        #if Command_Mode_31
-          case Command_Mode_31 :                ///////////////////////////////////////////////////////////////////////////  Эффект 31
-                                    SetMode (31);   break; 
-        #endif
-        
-        #if Command_Mode_32
-          case Command_Mode_32 :                ///////////////////////////////////////////////////////////////////////////  Эффект 32
-                                    SetMode (32);   break; 
-        #endif
-        
-        #if Command_Mode_33
-          case Command_Mode_33 :                ///////////////////////////////////////////////////////////////////////////  Эффект 33
-                                    SetMode (33);   break; 
-        #endif
-        
-        #if Command_Mode_34
-          case Command_Mode_34 :                ///////////////////////////////////////////////////////////////////////////  Эффект 34
-                                    SetMode (34);   break; 
-        #endif
-        
-        #if Command_Mode_35
-          case Command_Mode_35 :                ///////////////////////////////////////////////////////////////////////////  Эффект 35
-                                    SetMode (35);   break; 
-        #endif
-        
-        #if Command_Mode_36
-          case Command_Mode_36 :                ///////////////////////////////////////////////////////////////////////////  Эффект 36
-                                    SetMode (36);   break; 
-        #endif
-        
-        #if Command_Mode_37
-          case Command_Mode_37 :                ///////////////////////////////////////////////////////////////////////////  Эффект 37
-                                    SetMode (37);   break; 
-        #endif
-
-        #if Command_Mode_38
-          case Command_Mode_38 :                ///////////////////////////////////////////////////////////////////////////  Эффект 38
-                                    SetMode (38);   break; 
-        #endif
-        
-        #if Command_Mode_39
-          case Command_Mode_39 :                ///////////////////////////////////////////////////////////////////////////  Эффект 39
-                                    SetMode (39);   break; 
-        #endif
-        
-        #if Command_Mode_40
-          case Command_Mode_40 :                ///////////////////////////////////////////////////////////////////////////  Эффект 40
-                                    SetMode (40);   break; 
-        #endif
- 
-        #if Command_Mode_41
-          case Command_Mode_41 :                ///////////////////////////////////////////////////////////////////////////  Эффект 41
-                                    SetMode (41);   break; 
-        #endif
- 
-       
         #if Command_Save_Mode
           case Command_Save_Mode :              ///////////////////////////////////////////////////////////////////////////  Сохранить эффект как запускающийся первым
                                     if (Protocol == 1) {          //отключить повтор
@@ -1038,7 +769,7 @@ void getirl() {                                                   // This is the
 
        #if Command_Solid_Black
           case Command_Solid_Black :            ///////////////////////////////////////////////////////////////////////////  Установить цвет Черный
-                                    SetOff(demorun); ledMode = 255; palchg=0;
+                                    SetOff(demorun); ledMode = 255;
                                     solid = CRGB::Black;
                                     #if LOG_ON == 1
                                       Serial.println(F("Solid_Black"));
@@ -1048,7 +779,7 @@ void getirl() {                                                   // This is the
 
        #if Command_Solid_Red
           case Command_Solid_Red :            ///////////////////////////////////////////////////////////////////////////  Установить цвет Красный
-                                    SetOff(demorun); ledMode = 255; palchg=0;
+                                    SetOff(demorun); ledMode = 255;
                                     solid = CRGB::Red;
                                     #if LOG_ON == 1
                                       Serial.println(F("Solid_Red"));
@@ -1058,7 +789,7 @@ void getirl() {                                                   // This is the
 
        #if Command_Solid_Orange
           case Command_Solid_Orange :            ///////////////////////////////////////////////////////////////////////////  Установить цвет Оранжевый
-                                    SetOff(demorun); ledMode = 255; palchg=0;
+                                    SetOff(demorun); ledMode = 255;
                                     solid = CRGB::Orange;
                                      #if LOG_ON == 1
                                       Serial.println(F("Solid_Orange"));
@@ -1068,7 +799,7 @@ void getirl() {                                                   // This is the
 
        #if Command_Solid_Yellow
           case Command_Solid_Yellow :            ///////////////////////////////////////////////////////////////////////////  Установить цвет Желтый
-                                    SetOff(demorun); ledMode = 255; palchg=0;
+                                    SetOff(demorun); ledMode = 255;
                                     solid = CRGB::Yellow;
                                     #if LOG_ON == 1
                                       Serial.println(F("Solid_Yellow"));
@@ -1078,7 +809,7 @@ void getirl() {                                                   // This is the
 
        #if Command_Solid_Green
           case Command_Solid_Green :            ///////////////////////////////////////////////////////////////////////////  Установить цвет Зеленый
-                                    SetOff(demorun); ledMode = 255; palchg=0;
+                                    SetOff(demorun); ledMode = 255;
                                     solid = CRGB::Green;
                                     #if LOG_ON == 1
                                       Serial.println(F("Solid_Green"));
@@ -1088,7 +819,7 @@ void getirl() {                                                   // This is the
 
        #if Command_Solid_SkyBlue
           case Command_Solid_SkyBlue :            ///////////////////////////////////////////////////////////////////////////  Установить цвет Голубой
-                                    SetOff(demorun); ledMode = 255; palchg=0;
+                                    SetOff(demorun); ledMode = 255;
                                     solid = CRGB::SkyBlue;
                                     #if LOG_ON == 1
                                       Serial.println(F("Solid_SkyBlue"));
@@ -1098,7 +829,7 @@ void getirl() {                                                   // This is the
 
        #if Command_Solid_Blue
           case Command_Solid_Blue :            ///////////////////////////////////////////////////////////////////////////  Установить цвет Синий
-                                    SetOff(demorun); ledMode = 255; palchg=0;
+                                    SetOff(demorun); ledMode = 255;
                                     solid = CRGB::Blue;
                                     #if LOG_ON == 1
                                       Serial.println(F("Solid_Blue"));
@@ -1108,7 +839,7 @@ void getirl() {                                                   // This is the
 
        #if Command_Solid_Violet
           case Command_Solid_Violet :            ///////////////////////////////////////////////////////////////////////////  Установить цвет Фиолетовый
-                                    SetOff(demorun); ledMode = 255; palchg=0;
+                                    SetOff(demorun); ledMode = 255;
                                     solid = CRGB::Violet;
                                     #if LOG_ON == 1
                                       Serial.println(F("Solid_Violet"));
@@ -1118,7 +849,7 @@ void getirl() {                                                   // This is the
 
        #if Command_Solid_White
           case Command_Solid_White :            ///////////////////////////////////////////////////////////////////////////  Установить цвет Белый
-                                    SetOff(demorun); ledMode = 255; palchg=0;
+                                    SetOff(demorun); ledMode = 255;
                                     solid = CRGB::White;
                                     #if LOG_ON == 1
                                       Serial.println(F("Solid_White"));
@@ -1149,8 +880,6 @@ void getirl() {                                                   // This is the
               #if Setup_Command_Setup_Mode_Off3
                 case Setup_Command_Setup_Mode_Off3 :       //////////////////////////////////////////////////////////////////////////  Выйти из режима настройки
               #endif
-//                                    ledMode = newMode;
-//                                    SetOn(demorun);     
                                     #if SAVE_EEPROM >0
                                       #if MAX_LEDS < 255
                                         EEPROM.write(STRANDLEN, NUM_LEDS);                              //Сохранить в память

@@ -2,20 +2,11 @@
 #ifndef RAINBOW_MARCH_H
 #define RAINBOW_MARCH_H
 
-/* Usage - rainbow_march();
- *  
- * thisindex
- * thisdiff
- * thisrot
- * thisdir
- */
+// Радуга бежит по гирлянде. Ширина радуги при каждом запуске новая
 
-
-void rainbow_march() {                                           // The fill_rainbow call doesn't support brightness levels
-  if (KolLed>=10) {
-    thisindex +=thisrot*thisdir;
-    fill_rainbow(leds, KolLed, thisindex, thisdiff);               // I don't change deltahue on the fly as it's too fast near the end of the strip.
-  }
+void rainbow_march() {
+  fx.rainbow.index += 2 * thisdir;
+  fill_rainbow(leds, KolLed, fx.rainbow.index, 2 + (fxseed & 7));
 } // rainbow_march()
 
 #endif

@@ -4,27 +4,16 @@
 
 /* This is adapted from a routine created by Mark Kriegsman */
 
-/*  Usage - juggle_pal();
- *  
- *  thishue
- *  thisfade
- *  numdots
- *  thisbeat
- *  thisbright
- *  thisdiff
- */
+// Несколько цветных огоньков с хвостами качаются от края до края, каждый в своем ритме
 
-uint8_t numdots;
-
-void juggle_pal() {                                           // Several colored dots, weaving in and out of sync with each other
-    if (KolLed>=10) {
-      thisindex = 0;                                              // Reset the hue values.
-      fadeToBlackBy(leds, KolLed, thisfade);                  //Затухание к черному
-      for( uint8_t i = 0; i < numdots; i++) {
-        leds[beatsin16(thisbeat+i+numdots,0,KolLed-1)] += ColorFromPalette(gCurrentPalette, thisindex , 255, currentBlending);    // Munge the values and pick a colour from the palette
-        thisindex += thisdiff;
-      }
-  }  
+void juggle_pal(bool start) {
+  fadeToBlackBy(leds, KolLed, 24);
+  for (uint8_t i = 0; i < FX_DOTS; i++) {
+    led_t pos = beatsin16(9 + 2 * i, 0, KolLed - 1);
+    if (start) fx.juggle.last[i] = pos;
+    streak(fx.juggle.last[i], pos, vivid(fxseed + i * (256 / FX_DOTS)), false);
+    fx.juggle.last[i] = pos;
+  }
 } // juggle_pal()
 
 #endif
