@@ -1,6 +1,6 @@
 
 //----------------- IR Receiver and Button Command Processing ---------------------------------------------
-#if ( IR_ON == 1 || KEY_ADC_ON == 1 || KEY_GYVER_ON >0 )
+#if ( IR_ON == 1 || BUTTON_ON == 1 )
 
 // Включить эффект по номеру. Автосмена останавливается
 void SetMode (uint8_t Mode)
@@ -974,7 +974,7 @@ void getirl() {                                                   // This is the
 void bootme() {                                                 // This is used to reset all the Arduinos so that their millis() counters are all in sync.
 #if defined(__AVR__)
     asm volatile("jmp 0");
-#elif defined(ESP32)
+#elif defined(ESP32) || defined(ESP8266)
     ESP.restart();
 #elif defined(STM32L1XX_MD)
   NVIC_SystemReset();

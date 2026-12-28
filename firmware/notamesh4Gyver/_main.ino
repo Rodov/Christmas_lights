@@ -16,6 +16,12 @@
 
 #define NOTAMESH_VERSION 103                                  // Just a continuation of seirlight and previously aalight.
 
+#if defined(ESP8266)                                          // Wemos D1 mini
+  #define FASTLED_ALLOW_INTERRUPTS 0                            // не прерывать передачу цветов, иначе гирлянда мерцает
+  #define FASTLED_ESP8266_RAW_PIN_ORDER                         // номер вывода = номер GPIO на любой плате с ESP8266
+  #include <ESP8266WiFi.h>                                      // только чтобы выключить Wi-Fi
+#endif
+
 #include "FastLED.h"                                          // https://github.com/FastLED/FastLED
 
 #if   SAVE_EEPROM > 0
@@ -26,35 +32,13 @@
   #include "IRremote.h"                                         // 
 #endif
 
-#if   KEY_GYVER_ON > 0
+#if   BUTTON_ON == 1
   #include "GyverButton.h"                                      // библиотека GyverButton
-  #if BTN1_LOW ==0
-    GButton btn1_gyver(BTN1_PIN, HIGH_PULL);
+  #if BTN_LOW == 0
+    GButton button(BTN_PIN, HIGH_PULL);
   #else
-    GButton btn1_gyver(BTN1_PIN, LOW_PULL );
+    GButton button(BTN_PIN, LOW_PULL);
   #endif
-  #if   KEY_GYVER_ON > 1
-    #if BTN2_LOW ==0
-      GButton btn2_gyver(BTN2_PIN, HIGH_PULL);
-    #else
-      GButton btn2_gyver(BTN2_PIN, LOW_PULL );
-    #endif
-    #if   KEY_GYVER_ON > 2
-      #if BTN3_LOW ==0
-        GButton btn3_gyver(BTN3_PIN, HIGH_PULL);
-      #else
-        GButton btn3_gyver(BTN3_PIN, LOW_PULL );
-      #endif
-      #if   KEY_GYVER_ON > 3
-        #if BTN4_LOW ==0
-          GButton btn4_gyver(BTN4_PIN, HIGH_PULL);
-        #else
-          GButton btn4_gyver(BTN4_PIN, LOW_PULL );
-        #endif
-      #endif
-    #endif
-  #endif
-  
 #endif
 
 #if   LED_ON > 0
@@ -76,20 +60,13 @@
 #error "Requires FastLED 3.1 or later; check github for latest code."
 #endif
 
-#if KEY_ADC_ON == 1                                                 //Для аналоговых кнопок
-  int key_input = 0;                                            //Последнее нажатие кнопки
-  int key_input_new;                                            //только что пришедьшее нажатие кнопки
-  bool key_bounce = 0;                                          //для антидребезга
-  uint32_t key_time;                                            //время последнего нажатия
-#endif
-
 #if IR_ON == 1
   int RECV_PIN = PIN_IR;
   IRrecv irrecv(RECV_PIN);
   decode_results results;
 #endif
 
-#if ( IR_ON == 1 || KEY_ADC_ON == 1 || KEY_GYVER_ON > 0 )
+#if ( IR_ON == 1 || BUTTON_ON == 1 )
   uint8_t  IR_New_Mode=0;                                        //Выбор эффекта
   uint32_t IR_Time_Mode=0;                                       //время последнего нажатия
 #endif
@@ -206,6 +183,8 @@ void bootme();
 void meshwait();
 void getirl();
 void demo_check();
+void show_mode();
+void draw_mode();
 
 // Display functions -----------------------------------------------------------------------
 
@@ -257,8 +236,11 @@ void demo_check();
 ------------------------------------------------------------------------------------------*/
 void setup() {
 
-#if KEY_ADC_ON == 1
-  pinMode(PIN_KEY, INPUT);                                                        //Для аналоговых кнопок
+#if defined(ESP8266)                                                              // Wi-Fi не нужен: без него меньше нагрев и нет мерцания
+  WiFi.persistent(false);
+  WiFi.mode(WIFI_OFF);
+  WiFi.forceSleepBegin();
+  delay(1);
 #endif
 
 #if   LED_ON > 0
@@ -440,8 +422,8 @@ void setup() {
 //------------------MAIN LOOP---------------------------------------------------------------
 void loop() {
 
-  #if ( IR_ON == 1 || KEY_ADC_ON == 1 || KEY_GYVER_ON > 0 )
-    getirl();                                                                   // Обработка команд с пульта и аналоговых кнопок
+  #if ( IR_ON == 1 || BUTTON_ON == 1 )
+    getirl();                                                                   // Обработка команд с пульта и кнопки
   #endif
   
   demo_check();                                                                 // Работа если включен демонстрационный режим
@@ -509,19 +491,18 @@ void loop() {
   #if TOP_LENGTH >0
     top();                                                                    // Обработка конца гирлянды
   #endif
-  if(glitter && ledMode < 200) addglitter(10);                               // If the glitter flag is set, let's add some.
+  EVERY_N_MILLISECONDS(10) {                                                  // Блеск: 3-4 искры в секунду на любой плате
+    if(glitter && ledMode < 200) addglitter(10);
+  }
   #if CANDLE_KOL >0
     if(candle)  addcandle();                                                 
   #endif
    
   if(background) addbackground();                                             // Включить заполнение черного цвета фоном
-  #if WHITE_OFF == 1
-    if (ledMode < 200) remove_white();                                        // Не допускать белого цвета
-  #endif
 
-  BtnHandler();                                                               //Обработчик нажатий кнопок
+  BtnHandler();                                                               //Обработчик нажатий кнопки
 
-  #if ( IR_ON == 1 || KEY_ADC_ON == 1 || (KEY_GYVER_ON > 0) )
+  #if ( IR_ON == 1 || BUTTON_ON == 1 )
     if ( (IR_Time_Mode > 0) &&                                                //Идет отчет времени
          ((millis() - IR_Time_Mode) >= 2000 )  ) {                            //И прошло больше 2 секунд
             IR_Time_Mode=0;
@@ -551,8 +532,8 @@ void loop() {
       }
   #endif
   
-  #if defined(ESP32)
-    delay(10); 
+  #if defined(ESP32) || defined(ESP8266)
+    delay(1);
   #endif   
 
   //поворот цвета
@@ -599,6 +580,7 @@ void loop() {
 // граница бежит к концу гирлянды, а то, что осталось от старого эффекта, гаснет
 void show_mode() {
   led_t len = NUM_LEDS - TOP_LENGTH;
+  clear_sparks();
 
   #if CHANGE_ON != 0
     if (ledMode >= 200) change_run = false;                 // настройка гирлянды и сплошной цвет - без плавной смены
@@ -612,8 +594,7 @@ void show_mode() {
         KolLed = done;
       }
       fadeToBlackBy(leds + KolLed, len - KolLed, 5);
-      strobe_mode(ledMode, mode_start);
-      mode_start = false;
+      draw_mode();
       if (change_run) sparkler(change_spark);
       return;
     }
@@ -621,9 +602,18 @@ void show_mode() {
 
   KolLed = len;
   if (mode_start) fill_solid(leds, len, CRGB::Black);
+  draw_mode();
+} // show_mode()
+
+
+// Кадр эффекта без искр: белого в нем нет. Искры добавляются потом, поверх
+void draw_mode() {
   strobe_mode(ledMode, mode_start);
   mode_start = false;
-} // show_mode()
+  #if WHITE_OFF == 1
+    if (ledMode < 200) remove_white();
+  #endif
+} // draw_mode()
 
 
 void strobe_mode(uint8_t mode, bool mc){                   // mc stands for 'Mode Change', where mc = 0 is strobe the routine, while mc = 1 is change the routine
