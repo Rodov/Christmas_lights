@@ -152,6 +152,7 @@ void demo_check();
 // Display routines
 #include "confetti_pal.h"
 #include "gradient_palettes.h"
+#include "random_palette.h"
 #include "juggle_pal.h"
 #include "matrix_pal.h"
 #include "noise16_pal.h"
@@ -207,7 +208,12 @@ void setup() {
   set_max_power_in_volts_and_milliamps(POWER_V, POWER_I);                         //Настройка блока питания
 
   random16_set_seed(4832);                                                        // Awesome randomizer of awesomeness
-  random16_add_entropy(analogRead(2));
+  uint16_t g = 0;                                                                 // чтобы после каждого включения случайности были другими
+  for (uint8_t i = 0; i < 8; i++) g = g * 4 + (analogRead(2) & 3);
+#if defined(ESP8266)
+  g ^= (uint16_t)ESP8266_DREG(0x20E44);                                           // аппаратный генератор случайных чисел
+#endif
+  random16_add_entropy(g);
 
 
 #if IR_ON == 1
@@ -348,11 +354,9 @@ void loop() {
         if (palchg == 3) {
           if (gCurrentPaletteNumber < (gGradientPaletteCount - 1))  gCurrentPaletteNumber++;
           else                                                    gCurrentPaletteNumber = 0;
-#if LOG_ON == 1
-          Serial.print(F("New Palette: "));  Serial.println(gCurrentPaletteNumber);
-#endif
+          set_palette();                                                          // готовая или случайная
         }
-        gTargetPalette = gGradientPalettes[gCurrentPaletteNumber];                // We're just ensuring that the gTargetPalette WILL be assigned.
+        else gTargetPalette = gGradientPalettes[gCurrentPaletteNumber];           // We're just ensuring that the gTargetPalette WILL be assigned.
       }
     }
 #endif
@@ -926,10 +930,7 @@ void demo_check() {
       Serial.println(F("Start SetMode"));
 #endif
 #else
-      gTargetPalette = gGradientPalettes[gCurrentPaletteNumber];  //Применим палитру
-#if LOG_ON == 1
-      Serial.print(F("New Palette: "));  Serial.println(gCurrentPaletteNumber);
-#endif
+      set_palette();                                              //Применим палитру
       switch (demorun)  {
         case 2:   ledMode = random8(0, maxMode);                // демо 2
           break;

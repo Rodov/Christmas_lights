@@ -189,6 +189,7 @@ void draw_mode();
 // Display functions -----------------------------------------------------------------------
 
 #include "gradient_palettes.h"
+#include "random_palette.h"
 
 // Support functions
 #include "addings.h"
@@ -697,17 +698,14 @@ void start_mode(uint8_t mode) {
 } // start_mode()
 
 
-// Случайная палитра, но не та, что сейчас
+// Следующая палитра: случайная или готовая, но не та, что была
 void next_palette() {
   if (gGradientPaletteCount > 1) {
     uint8_t n = random8(gGradientPaletteCount - 1);
     if (n >= gCurrentPaletteNumber) n++;
     gCurrentPaletteNumber = n;
   }
-  gTargetPalette = gGradientPalettes[gCurrentPaletteNumber];
-  #if LOG_ON == 1
-    Serial.print(F("New Palette: "));  Serial.println(gCurrentPaletteNumber);
-  #endif
+  set_palette();
 } // next_palette()
 
 
